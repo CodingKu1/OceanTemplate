@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semua Template - OceanBuilder</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <h1 style="font-size:2rem; font-weight:700; margin-bottom:30px;">📋 Semua Template</h1>
+            <div id="template-list" class="card-grid"></div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabaseClient.js"></script>
+    <script src="../../assets/js/storage.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/template.js"></script>
+    <script src="../../assets/js/utils.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            const templates = await getActiveTemplates();
+            const container = document.getElementById('template-list');
+
+            if (templates.length === 0) {
+                container.innerHTML = '<p class="card">Belum ada template yang tersedia.</p>';
+                return;
+            }
+
+            templates.forEach(tpl => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${tpl.thumbnail || 'https://via.placeholder.com/400x200/0a1a2b/38bdf8?text=Template'}" alt="${tpl.name}" class="card-thumb">
+                    <div class="card-title">${tpl.name}</div>
+                    <div class="card-desc">${tpl.description || 'Tidak ada deskripsi.'}</div>
+                    <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                        <a href="editor.html?id=${tpl.id}" class="btn btn-primary">Gunakan</a>
+                        <button class="btn btn-secondary" onclick="alert('Preview template: ${tpl.name}')">Preview</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        });
+    </script>
+</body>
+</html>

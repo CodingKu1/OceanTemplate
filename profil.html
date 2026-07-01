@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - OceanBuilder</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        /* =============================================
+           STYLE KHUSUS HALAMAN PROFIL
+           ============================================= */
+        .profile-wrapper {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .profile-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* CARD UTAMA */
+        .profile-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 35px 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            min-height: 380px;
+            transition: min-height 0.5s ease;
+        }
+
+        /* =============================================
+           MODE LIHAT (VIEW MODE)
+           ============================================= */
+        .view-mode {
+            animation: fadeIn 0.4s ease;
+        }
+
+        .view-mode .avatar-section {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .view-mode .avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 700;
+            color: #0b1a2e;
+            flex-shrink: 0;
+            box-shadow: 0 8px 30px rgba(14, 165, 233, 0.25);
+        }
+
+        .view-mode .user-info h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .view-mode .user-info .username {
+            opacity: 0.6;
+            font-size: 0.95rem;
+        }
+
+        .view-mode .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 24px;
+            margin: 24px 0 20px 0;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .view-mode .detail-item .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.4;
+        }
+
+        .view-mode .detail-item .value {
+            font-size: 1.05rem;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .view-mode .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        /* =============================================
+           MODE EDIT (EDIT MODE)
+           ============================================= */
+        .edit-mode {
+            animation: slideUp 0.45s ease;
+        }
+
+        .edit-mode .edit-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .edit-mode .edit-title .back-icon {
+            cursor: pointer;
+            font-size: 1.5rem;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+        .edit-mode .edit-title .back-icon:hover {
+            opacity: 1;
+        }
+
+        .edit-mode .form-group {
+            margin-bottom: 18px;
+        }
+
+        .edit-mode .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+            opacity: 0.7;
+        }
+
+        .edit-mode .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #e0f2fe;
+            font-size: 0.95rem;
+            transition: border 0.3s, box-shadow 0.3s;
+            outline: none;
+        }
+
+        .edit-mode .form-group input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
+        }
+
+        .edit-mode .verification-box {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 14px;
+            padding: 16px 18px;
+            border-left: 3px solid #f87171;
+            margin-top: 6px;
+        }
+
+        .edit-mode .verification-box .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .edit-mode .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .edit-mode .status-msg {
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-weight: 500;
+            display: none;
+        }
+        .edit-mode .status-msg.success {
+            display: block;
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            color: #34d399;
+        }
+        .edit-mode .status-msg.error {
+            display: block;
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.2);
+            color: #f87171;
+        }
+
+        /* =============================================
+           ANIMASI
+           ============================================= */
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .view-mode,
+        .edit-mode {
+            transition: all 0.3s ease;
+        }
+
+        .hidden-mode {
+            display: none !important;
+        }
+
+        /* =============================================
+           RESPONSIF
+           ============================================= */
+        @media (max-width: 600px) {
+            .view-mode .detail-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .view-mode .avatar-section {
+                flex-direction: column;
+                text-align: center;
+            }
+            .profile-card {
+                padding: 24px 18px;
+            }
+            .profile-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <div class="profile-wrapper">
+
+                <!-- HEADER -->
+                <div class="profile-header">
+                    <h1>👤 Profile Saya</h1>
+                    <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'">← Kembali</button>
+                </div>
+
+                <!-- CARD PROFIL -->
+                <div class="profile-card" id="profile-card">
+
+                    <!-- ====================== -->
+                    <!-- MODE LIHAT (VIEW)      -->
+                    <!-- ====================== -->
+                    <div id="view-mode" class="view-mode">
+                        <div class="avatar-section">
+                            <div class="avatar" id="avatar-display">D</div>
+                            <div class="user-info">
+                                <h2 id="display-name">Nama User</h2>
+                                <div class="username" id="display-username">@username</div>
+                            </div>
+                        </div>
+
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <div class="label">Username</div>
+                                <div class="value" id="profile-username">-</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="label">Nama Lengkap</div>
+                                <div class="value" id="profile-name">-</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="label">Role</div>
+                                <div class="value" id="profile-role" style="text-transform:capitalize;">-</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="label">Bergabung</div>
+                                <div class="value" id="profile-joined">-</div>
+                            </div>
+                        </div>
+
+                        <div style="opacity:0.4; font-size:0.8rem; margin-bottom:16px;" id="profile-id">ID: -</div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="btn-edit">✏️ Edit Profil</button>
+                            <button class="btn btn-danger" onclick="if(confirm('Yakin ingin logout?')){ logoutUser(); }">🚪 Logout</button>
+                        </div>
+                    </div>
+
+                    <!-- ====================== -->
+                    <!-- MODE EDIT (EDIT)       -->
+                    <!-- ====================== -->
+                    <div id="edit-mode" class="edit-mode hidden-mode">
+                        <div class="edit-title">
+                            <span class="back-icon" id="btn-back-view">←</span>
+                            Edit Profil
+                        </div>
+
+                        <form id="form-edit-profile">
+                            <!-- Nama -->
+                            <div class="form-group">
+                                <label>Nama Lengkap</label>
+                                <input type="text" id="edit-name" placeholder="Nama lengkap">
+                            </div>
+
+                            <!-- Ganti Password -->
+                            <div style="margin-top:6px;">
+                                <label style="font-weight:500; opacity:0.7;">Ganti Password (opsional)</label>
+                                <div class="verification-box">
+                                    <div class="form-group">
+                                        <label>Password Lama (verifikasi)</label>
+                                        <input type="password" id="edit-old-pass" placeholder="Masukkan password lama">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Password Baru</label>
+                                        <input type="password" id="edit-new-pass" placeholder="Minimal 6 karakter">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Konfirmasi Password Baru</label>
+                                        <input type="password" id="edit-confirm-pass" placeholder="Ulangi password baru">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">💾 Simpan Perubahan</button>
+                                <button type="button" class="btn btn-secondary" id="btn-cancel-edit">Batal</button>
+                            </div>
+
+                            <div id="edit-status" class="status-msg"></div>
+                        </form>
+                    </div>
+
+                </div><!-- end profile-card -->
+            </div><!-- end profile-wrapper -->
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabaseClient.js"></script>
+    <script src="../../assets/js/storage.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/utils.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script>
+        (async function() {
+            'use strict';
+
+            // =============================================
+            // AMBIL DATA USER
+            // =============================================
+            const session = getSession();
+            if (!session) {
+                window.location.href = '../../login.html';
+                return;
+            }
+
+            const users = await getUsers();
+            const user = users.find(u => u.id === session.userId);
+            if (!user) {
+                showToast('User tidak ditemukan.', 'error');
+                return;
+            }
+
+            // =============================================
+            // ELEMEN
+            // =============================================
+            const viewMode = document.getElementById('view-mode');
+            const editMode = document.getElementById('edit-mode');
+            const btnEdit = document.getElementById('btn-edit');
+            const btnBack = document.getElementById('btn-back-view');
+            const btnCancel = document.getElementById('btn-cancel-edit');
+
+            // =============================================
+            // ISI DATA VIEW
+            // =============================================
+            document.getElementById('profile-username').textContent = user.username;
+            document.getElementById('profile-name').textContent = user.name || user.username;
+            document.getElementById('profile-role').textContent = user.role;
+            document.getElementById('profile-joined').textContent = user.createdAt ?
+                new Date(user.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) :
+                '-';
+            document.getElementById('profile-id').textContent = 'ID: ' + user.id;
+            document.getElementById('display-name').textContent = user.name || user.username;
+            document.getElementById('display-username').textContent = '@' + user.username;
+
+            // Avatar inisial
+            const initial = (user.name || user.username).charAt(0).toUpperCase();
+            document.getElementById('avatar-display').textContent = initial;
+
+            // Prefill form edit
+            document.getElementById('edit-name').value = user.name || '';
+
+            // =============================================
+            // FUNGSI SWITCH MODE
+            // =============================================
+            function switchToEdit() {
+                viewMode.classList.add('hidden-mode');
+                editMode.classList.remove('hidden-mode');
+                // Reset status
+                document.getElementById('edit-status').className = 'status-msg';
+                document.getElementById('edit-status').textContent = '';
+                // Kosongkan password
+                document.getElementById('edit-old-pass').value = '';
+                document.getElementById('edit-new-pass').value = '';
+                document.getElementById('edit-confirm-pass').value = '';
+            }
+
+            async function switchToView() {
+                editMode.classList.add('hidden-mode');
+                viewMode.classList.remove('hidden-mode');
+                // Refresh data di view (jika ada perubahan nama)
+                const updatedUsers = await getUsers();
+                const updatedUser = updatedUsers.find(u => u.id === user.id);
+                if (updatedUser) {
+                    document.getElementById('profile-name').textContent = updatedUser.name || updatedUser.username;
+                    document.getElementById('display-name').textContent = updatedUser.name || updatedUser.username;
+                    const newInit = (updatedUser.name || updatedUser.username).charAt(0).toUpperCase();
+                    document.getElementById('avatar-display').textContent = newInit;
+                }
+            }
+
+            btnEdit.addEventListener('click', switchToEdit);
+            btnBack.addEventListener('click', switchToView);
+            btnCancel.addEventListener('click', switchToView);
+
+            // =============================================
+            // SUBMIT FORM EDIT
+            // =============================================
+            document.getElementById('form-edit-profile').addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const newName = document.getElementById('edit-name').value.trim();
+                const oldPass = document.getElementById('edit-old-pass').value;
+                const newPass = document.getElementById('edit-new-pass').value;
+                const confirmPass = document.getElementById('edit-confirm-pass').value;
+                const statusEl = document.getElementById('edit-status');
+
+                // Reset status
+                statusEl.className = 'status-msg';
+
+                // Validasi: jika isi password baru, harus lengkap
+                if (newPass || oldPass || confirmPass) {
+                    if (!oldPass) {
+                        statusEl.textContent = '❌ Masukkan password lama untuk verifikasi.';
+                        statusEl.className = 'status-msg error';
+                        return;
+                    }
+                    if (!newPass || newPass.length < 6) {
+                        statusEl.textContent = '❌ Password baru minimal 6 karakter.';
+                        statusEl.className = 'status-msg error';
+                        return;
+                    }
+                    if (newPass !== confirmPass) {
+                        statusEl.textContent = '❌ Konfirmasi password tidak cocok.';
+                        statusEl.className = 'status-msg error';
+                        return;
+                    }
+                }
+
+                // Siapkan data update
+                const updates = {};
+                if (newName) updates.name = newName;
+                if (newPass) {
+                    updates.oldPassword = oldPass;
+                    updates.newPassword = newPass;
+                }
+
+                // Jika tidak ada perubahan
+                if (!updates.name && !updates.newPassword) {
+                    statusEl.textContent = 'ℹ️ Tidak ada perubahan yang disimpan.';
+                    statusEl.className = 'status-msg';
+                    return;
+                }
+
+                // Panggil fungsi update dari auth.js
+                const result = await updateUserProfile(user.id, updates);
+                if (result.success) {
+                    statusEl.textContent = '✅ ' + result.message;
+                    statusEl.className = 'status-msg success';
+                    showToast(result.message, 'success');
+                    // Refresh view setelah delay agar user melihat pesan
+                    setTimeout(() => {
+                        switchToView();
+                    }, 1200);
+                } else {
+                    statusEl.textContent = '❌ ' + result.message;
+                    statusEl.className = 'status-msg error';
+                    showToast(result.message, 'error');
+                }
+            });
+
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Template - OceanBuilder</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        /* ====================
+           UPLOAD PAGE STYLES
+           ==================== */
+        .upload-header {
+            margin-bottom: 35px;
+        }
+
+        .upload-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .upload-header p {
+            opacity: 0.7;
+            margin-top: 6px;
+            font-size: 1rem;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .upload-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .upload-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .upload-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0, 150, 255, 0.1);
+        }
+
+        .upload-card .card-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.5;
+            margin-bottom: 6px;
+        }
+
+        .upload-card .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* Form styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+            opacity: 0.8;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #e0f2fe;
+            font-size: 0.95rem;
+            transition: border 0.3s, box-shadow 0.3s;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group .helper-text {
+            font-size: 0.8rem;
+            opacity: 0.5;
+            margin-top: 4px;
+        }
+
+        /* Drag & Drop Area */
+        .drop-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.4s;
+            cursor: pointer;
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .drop-zone:hover {
+            border-color: rgba(56, 189, 248, 0.4);
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .drop-zone.dragover {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.1);
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.1);
+            transform: scale(1.01);
+        }
+
+        .drop-zone .icon-upload {
+            font-size: 48px;
+            opacity: 0.5;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .drop-zone p {
+            opacity: 0.6;
+            font-size: 0.95rem;
+        }
+
+        .drop-zone .browse-btn {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 8px 24px;
+            background: rgba(56, 189, 248, 0.15);
+            border-radius: 20px;
+            color: #38bdf8;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+
+        .drop-zone .browse-btn:hover {
+            background: rgba(56, 189, 248, 0.25);
+        }
+
+        .drop-zone input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Thumbnail preview */
+        .thumbnail-preview {
+            margin-top: 16px;
+            border-radius: 12px;
+            overflow: hidden;
+            display: none;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .thumbnail-preview img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .thumbnail-preview .file-name {
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            opacity: 0.7;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .thumbnail-preview .file-name .remove-file {
+            margin-left: auto;
+            color: #f87171;
+            cursor: pointer;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .thumbnail-preview .file-name .remove-file:hover {
+            color: #ef4444;
+        }
+
+        /* Editable fields grid */
+        .fields-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 480px) {
+            .fields-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .fields-grid label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+
+        .fields-grid label:hover {
+            background: rgba(56, 189, 248, 0.05);
+            border-color: rgba(56, 189, 248, 0.2);
+        }
+
+        .fields-grid label.checked {
+            background: rgba(56, 189, 248, 0.08);
+            border-color: rgba(56, 189, 248, 0.2);
+            opacity: 1;
+        }
+
+        .fields-grid input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #38bdf8;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Submit button */
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+            border: none;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #0b1a2e;
+            transition: all 0.3s;
+            box-shadow: 0 8px 30px rgba(14, 165, 233, 0.25);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(14, 165, 233, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        .btn-submit .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0);
+            animation: rippleAnim 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* Status message */
+        #upload-status {
+            margin-top: 16px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            display: none;
+            font-weight: 500;
+            animation: fadeSlideUp 0.4s ease;
+        }
+
+        #upload-status.success {
+            display: block;
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            color: #34d399;
+        }
+
+        #upload-status.error {
+            display: block;
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.2);
+            color: #f87171;
+        }
+
+        /* Loading spinner on button */
+        .btn-submit.loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .btn-submit.loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 12px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Step indicator */
+        .step-indicator {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .step-indicator .step {
+            flex: 1;
+            height: 4px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: background 0.5s;
+        }
+
+        .step-indicator .step.active {
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+        }
+
+        .step-indicator .step.done {
+            background: #34d399;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <!-- Header -->
+            <div class="upload-header">
+                <div class="flex-between">
+                    <div>
+                        <h1>📤 Upload Template</h1>
+                        <p>Tambahkan template website baru ke koleksi OceanBuilder</p>
+                    </div>
+                    <a href="manage-template.html" class="btn btn-secondary" style="padding:10px 20px;">
+                        ← Kelola Template
+                    </a>
+                </div>
+            </div>
+
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active"></div>
+                <div class="step"></div>
+                <div class="step"></div>
+            </div>
+
+            <!-- Upload Form -->
+            <form id="upload-form" class="upload-grid">
+                <!-- Kolom Kiri: Informasi Template -->
+                <div class="upload-card">
+                    <div class="card-label">Step 1</div>
+                    <div class="card-title">Informasi Template</div>
+
+                    <div class="form-group">
+                        <label>Nama Template <span style="color:#f87171;">*</span></label>
+                        <input type="text" id="tpl-name" required placeholder="Mis: Landing Page Corporate">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Deskripsi</label>
+                        <textarea id="tpl-desc" rows="3" placeholder="Deskripsi singkat tentang template ini"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Thumbnail</label>
+                        <div class="drop-zone" id="thumbnail-drop">
+                            <span class="icon-upload">🖼️</span>
+                            <p>Seret & lepas gambar thumbnail di sini</p>
+                            <span class="browse-btn">atau cari file</span>
+                            <input type="file" id="thumb-input" accept="image/*">
+                        </div>
+                        <div class="thumbnail-preview" id="thumbnail-preview">
+                            <img id="thumb-preview-img" src="" alt="Thumbnail preview">
+                            <div class="file-name">
+                                <span id="thumb-file-name">file.png</span>
+                                <span class="remove-file" id="thumb-remove">✕ Hapus</span>
+                            </div>
+                        </div>
+                        <div class="helper-text">Rekomendasi ukuran 800×400px, format PNG atau JPG</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>URL Thumbnail (alternatif)</label>
+                        <input type="text" id="tpl-thumb" placeholder="https://example.com/thumbnail.jpg">
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Konten & Pengaturan -->
+                <div class="upload-card">
+                    <div class="card-label">Step 2</div>
+                    <div class="card-title">Konten & Pengaturan</div>
+
+                    <div class="form-group">
+                        <label>HTML Content</label>
+                        <textarea id="tpl-html" rows="5" placeholder="&lt;html&gt;&lt;head&gt;&lt;title&gt;Template&lt;/title&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;Hello Ocean&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;">&lt;html&gt;&lt;head&gt;&lt;title&gt;Template Saya&lt;/title&gt;&lt;style&gt;body { font-family: sans-serif; margin: 0; padding: 20px; background: #0a1a2b; color: #fff; } h1 { color: #38bdf8; } .container { max-width: 800px; margin: 0 auto; }&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class="container"&gt;&lt;h1&gt;{{judul}}&lt;/h1&gt;&lt;p&gt;{{deskripsi}}&lt;/p&gt;&lt;button style="background:{{warna_tombol}}; color:#fff; padding:12px 24px; border:none; border-radius:8px;"&gt;Mulai&lt;/button&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;</textarea>
+                        <div class="helper-text">Gunakan <code>{{nama_field}}</code> sebagai placeholder yang bisa diedit user</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>CSS Content</label>
+                        <textarea id="tpl-css" rows="3" placeholder="/* CSS tambahan */"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>JavaScript Content</label>
+                        <textarea id="tpl-js" rows="3" placeholder="// JavaScript tambahan"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Bagian yang Dapat Diedit User</label>
+                        <div class="helper-text" style="margin-bottom:8px;">Centang bagian yang boleh diubah oleh user</div>
+                        <div class="fields-grid" id="fields-grid">
+                            <label><input type="checkbox" value="judul" checked> Judul</label>
+                            <label><input type="checkbox" value="logo" checked> Logo</label>
+                            <label><input type="checkbox" value="background" checked> Background</label>
+                            <label><input type="checkbox" value="banner"> Banner</label>
+                            <label><input type="checkbox" value="warna_tombol" checked> Warna Tombol</label>
+                            <label><input type="checkbox" value="foto"> Foto</label>
+                            <label><input type="checkbox" value="deskripsi" checked> Deskripsi</label>
+                            <label><input type="checkbox" value="sosial_media"> Sosial Media</label>
+                            <label><input type="checkbox" value="footer"> Footer</label>
+                            <label><input type="checkbox" value="copyright"> Copyright</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit - Full Width -->
+                <div style="grid-column: 1 / -1;">
+                    <button type="submit" class="btn-submit" id="submit-btn">
+                        🚀 Upload Template
+                    </button>
+                    <div id="upload-status"></div>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabaseClient.js"></script>
+    <script src="../../assets/js/storage.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/template.js"></script>
+    <script src="../../assets/js/utils.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script>
+        (function() {
+            'use strict';
+
+            // ====================
+            // THUMBNAIL UPLOAD
+            // ====================
+            const dropZone = document.getElementById('thumbnail-drop');
+            const thumbInput = document.getElementById('thumb-input');
+            const thumbPreview = document.getElementById('thumbnail-preview');
+            const thumbImg = document.getElementById('thumb-preview-img');
+            const thumbFileName = document.getElementById('thumb-file-name');
+            const thumbRemove = document.getElementById('thumb-remove');
+            const thumbUrlInput = document.getElementById('tpl-thumb');
+
+            let uploadedFile = null;
+
+            // Klik drop zone untuk trigger file input
+            dropZone.addEventListener('click', function(e) {
+                if (e.target.tagName !== 'INPUT') {
+                    thumbInput.click();
+                }
+            });
+
+            // Drag & Drop events
+            dropZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+
+            dropZone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+            });
+
+            dropZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFile(files[0]);
+                }
+            });
+
+            thumbInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    handleFile(this.files[0]);
+                }
+            });
+
+            function handleFile(file) {
+                if (!file.type.startsWith('image/')) {
+                    showToast('File harus berupa gambar.', 'error');
+                    return;
+                }
+                uploadedFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    thumbImg.src = e.target.result;
+                    thumbFileName.textContent = file.name;
+                    thumbPreview.style.display = 'block';
+                    dropZone.style.display = 'none';
+                    // Kosongkan URL input
+                    thumbUrlInput.value = '';
+                };
+                reader.readAsDataURL(file);
+            }
+
+            thumbRemove.addEventListener('click', function() {
+                uploadedFile = null;
+                thumbPreview.style.display = 'none';
+                dropZone.style.display = 'block';
+                thumbInput.value = '';
+                thumbImg.src = '';
+                thumbFileName.textContent = '';
+            });
+
+            // Jika URL thumbnail diisi, sembunyikan preview file
+            thumbUrlInput.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    thumbPreview.style.display = 'none';
+                    dropZone.style.display = 'block';
+                    uploadedFile = null;
+                    thumbInput.value = '';
+                }
+            });
+
+            // ====================
+            // CHECKBOX STYLING
+            // ====================
+            document.querySelectorAll('.fields-grid input[type="checkbox"]').forEach(cb => {
+                const label = cb.closest('label');
+                if (cb.checked) label.classList.add('checked');
+                cb.addEventListener('change', function() {
+                    this.closest('label').classList.toggle('checked');
+                });
+            });
+
+            // ====================
+            // FORM SUBMIT
+            // ====================
+            const form = document.getElementById('upload-form');
+            const submitBtn = document.getElementById('submit-btn');
+            const statusDiv = document.getElementById('upload-status');
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const name = document.getElementById('tpl-name').value.trim();
+                if (!name) {
+                    showToast('Nama template wajib diisi.', 'error');
+                    return;
+                }
+
+                // Ambil thumbnail: prioritas file upload, lalu URL
+                let thumbnail = thumbUrlInput.value.trim();
+                if (uploadedFile) {
+                    // Jika ada file, gunakan data URL
+                    thumbnail = thumbImg.src;
+                }
+
+                const description = document.getElementById('tpl-desc').value.trim();
+                const htmlContent = document.getElementById('tpl-html').value.trim() || 
+                    '<html><head><title>Template</title></head><body><h1>Hello Ocean</h1></body></html>';
+                const cssContent = document.getElementById('tpl-css').value.trim();
+                const jsContent = document.getElementById('tpl-js').value.trim();
+
+                const editableFields = [];
+                document.querySelectorAll('.fields-grid input[type="checkbox"]:checked').forEach(cb => {
+                    editableFields.push(cb.value);
+                });
+
+                // Show loading
+                submitBtn.classList.add('loading');
+                submitBtn.textContent = 'Mengupload...';
+                statusDiv.className = '';
+                statusDiv.style.display = 'none';
+
+                // Proses upload ke Supabase
+                try {
+                    const newTpl = await createTemplate({
+                        name,
+                        description,
+                        thumbnail,
+                        htmlContent,
+                        cssContent,
+                        jsContent,
+                        editableFields
+                    });
+
+                    if (!newTpl) {
+                        throw new Error('Gagal menyimpan template ke Supabase.');
+                    }
+
+                    // Success
+                    submitBtn.classList.remove('loading');
+                    submitBtn.textContent = '🚀 Upload Template';
+                    statusDiv.className = 'success';
+                    statusDiv.style.display = 'block';
+                    statusDiv.textContent = `✅ Template "${name}" berhasil diupload! (ID: ${newTpl.id})`;
+                    showToast('Template berhasil diupload!', 'success');
+
+                    // Reset form (opsional, biarkan agar bisa lanjut upload lagi)
+                    // document.getElementById('tpl-name').value = '';
+                    // document.getElementById('tpl-desc').value = '';
+                    // thumbRemove.click();
+
+                } catch (err) {
+                    submitBtn.classList.remove('loading');
+                    submitBtn.textContent = '🚀 Upload Template';
+                    statusDiv.className = 'error';
+                    statusDiv.style.display = 'block';
+                    statusDiv.textContent = `❌ Gagal upload: ${err.message}`;
+                    showToast('Gagal upload template.', 'error');
+                }
+            });
+
+            // ====================
+            // RIPPLE EFFECT ON BUTTON
+            // ====================
+            submitBtn.addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const ripple = document.createElement('span');
+                ripple.className = 'ripple';
+                ripple.style.left = x + 'px';
+                ripple.style.top = y + 'px';
+                ripple.style.width = '20px';
+                ripple.style.height = '20px';
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - OceanBuilder</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <h1 style="font-size:2rem; font-weight:700; margin-bottom:30px;">🏠 Dashboard</h1>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-title">Total Template</div>
+                    <div class="card-desc" id="total-templates">0</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Template Saya</div>
+                    <div class="card-desc" id="my-templates">0</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Aktif</div>
+                    <div class="card-desc" id="active-templates">0</div>
+                </div>
+            </div>
+            <div style="margin-top:40px;">
+                <h2 style="margin-bottom:20px;">Template Terbaru</h2>
+                <div id="latest-templates" class="card-grid"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabaseClient.js"></script>
+    <script src="../../assets/js/storage.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/template.js"></script>
+    <script src="../../assets/js/utils.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Data
+            const templates = await getActiveTemplates();
+            const session = getSession();
+
+            document.getElementById('total-templates').textContent = templates.length;
+            document.getElementById('my-templates').textContent = '0'; // bisa disesuaikan
+            document.getElementById('active-templates').textContent = templates.filter(t => t.active).length;
+
+            // Tampilkan 3 template terbaru
+            const latest = templates.slice(-3).reverse();
+            const container = document.getElementById('latest-templates');
+            if (latest.length === 0) {
+                container.innerHTML = '<p class="card">Belum ada template tersedia.</p>';
+            } else {
+                latest.forEach(tpl => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <img src="${tpl.thumbnail || 'https://via.placeholder.com/400x200/0a1a2b/38bdf8?text=Template'}" alt="${tpl.name}" class="card-thumb">
+                        <div class="card-title">${tpl.name}</div>
+                        <div class="card-desc">${tpl.description || 'Tidak ada deskripsi.'}</div>
+                        <div style="margin-top:12px; display:flex; gap:10px;">
+                            <a href="editor.html?id=${tpl.id}" class="btn btn-primary">Gunakan</a>
+                            <button class="btn btn-secondary" onclick="alert('Preview template: ${tpl.name}')">Preview</button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

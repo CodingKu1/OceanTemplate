@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Ocean Template Builder</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <h2>🌊 OceanBuilder</h2>
+            <p class="sub">Mulai petualanganmu</p>
+            <form id="register-form">
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="name" placeholder="Nama lengkap" required>
+                </div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Pilih username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Minimal 6 karakter" required>
+                </div>
+                <button type="submit" class="btn-primary">Daftar</button>
+                <div id="register-error" class="error-msg"></div>
+            </form>
+            <div class="auth-footer">
+                Sudah punya akun? <a href="login.html">Masuk</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabaseClient.js"></script>
+    <script src="assets/js/storage.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!name || !username || !password) {
+                document.getElementById('register-error').textContent = 'Harap isi semua field.';
+                document.getElementById('register-error').style.display = 'block';
+                return;
+            }
+
+            const result = await registerUser(username, password, name);
+            if (result.success) {
+                showToast('Registrasi berhasil! Silakan login.', 'success');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+            } else {
+                document.getElementById('register-error').textContent = result.message;
+                document.getElementById('register-error').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

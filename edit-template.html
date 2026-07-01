@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Template - OceanBuilder</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <h1 style="font-size:2rem; font-weight:700; margin-bottom:30px;">✏️ Edit Template</h1>
+            <div class="card" style="max-width:600px;" id="edit-form-container">
+                <p>Memuat...</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabaseClient.js"></script>
+    <script src="../../assets/js/storage.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/template.js"></script>
+    <script src="../../assets/js/utils.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if (!id) {
+                document.getElementById('edit-form-container').innerHTML = '<p>Template tidak ditemukan.</p>';
+                return;
+            }
+            const tpl = await getTemplateById(id);
+            if (!tpl) {
+                document.getElementById('edit-form-container').innerHTML = '<p>Template tidak ditemukan.</p>';
+                return;
+            }
+
+            let html = `
+                <form id="edit-form">
+                    <div class="form-group">
+                        <label>Nama Template</label>
+                        <input type="text" id="edit-name" value="${tpl.name}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Deskripsi</label>
+                        <textarea id="edit-desc" rows="3">${tpl.description || ''}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Thumbnail (URL)</label>
+                        <input type="text" id="edit-thumb" value="${tpl.thumbnail || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label>HTML Content</label>
+                        <textarea id="edit-html" rows="6">${tpl.htmlContent || ''}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>CSS Content</label>
+                        <textarea id="edit-css" rows="4">${tpl.cssContent || ''}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>JS Content</label>
+                        <textarea id="edit-js" rows="4">${tpl.jsContent || ''}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Bagian yang Dapat Diedit User</label>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                            ${['judul','logo','background','banner','warna_tombol','foto','deskripsi','sosial_media','footer','copyright'].map(f => {
+                                const checked = tpl.editableFields && tpl.editableFields.includes(f) ? 'checked' : '';
+                                return `<label><input type="checkbox" value="${f}" ${checked}> ${f}</label>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width:100%;">Simpan Perubahan</button>
+                </form>
+            `;
+            document.getElementById('edit-form-container').innerHTML = html;
+
+            document.getElementById('edit-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const name = document.getElementById('edit-name').value.trim();
+                const description = document.getElementById('edit-desc').value.trim();
+                const thumbnail = document.getElementById('edit-thumb').value.trim();
+                const htmlContent = document.getElementById('edit-html').value.trim();
+                const cssContent = document.getElementById('edit-css').value.trim();
+                const jsContent = document.getElementById('edit-js').value.trim();
+
+                const editableFields = [];
+                document.querySelectorAll('#edit-form input[type="checkbox"]:checked').forEach(cb => {
+                    editableFields.push(cb.value);
+                });
+
+                await updateTemplate(id, {
+                    name,
+                    description,
+                    thumbnail,
+                    htmlContent,
+                    cssContent,
+                    jsContent,
+                    editableFields
+                });
+
+                showToast('Template berhasil diperbarui!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'manage-template.html';
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>

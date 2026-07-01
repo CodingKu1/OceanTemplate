@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor - OceanBuilder</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <div class="flex-between" style="margin-bottom:20px;">
+                <h1 style="font-size:2rem; font-weight:700;">✏️ Editor Template</h1>
+                <div style="display:flex; gap:12px;">
+                    <button class="btn btn-primary" id="export-btn">Export HTML</button>
+                    <a href="templates.html" class="btn btn-secondary">Kembali</a>
+                </div>
+            </div>
+            <div class="editor-container">
+                <div class="editor-panel" id="editor-panel">
+                    <p>Memuat form editor...</p>
+                </div>
+                <div class="editor-preview">
+                    <iframe id="preview-frame" sandbox="allow-scripts allow-modals allow-same-origin"></iframe>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabaseClient.js"></script>
+    <script src="../../assets/js/storage.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/template.js"></script>
+    <script src="../../assets/js/editor.js"></script>
+    <script src="../../assets/js/utils.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            const params = new URLSearchParams(window.location.search);
+            const templateId = params.get('id');
+            const session = getSession();
+
+            if (!templateId) {
+                document.getElementById('editor-panel').innerHTML = '<p>Template tidak dipilih.</p>';
+                return;
+            }
+
+            const tpl = await getTemplateById(templateId);
+            if (!tpl) {
+                document.getElementById('editor-panel').innerHTML = '<p>Template tidak ditemukan.</p>';
+                return;
+            }
+
+            // Render form editor
+            await renderEditorForm(templateId, 'editor-panel');
+
+            // Preview awal
+            setTimeout(async () => {
+                await updatePreview(templateId, session.userId);
+            }, 300);
+
+            // Export
+            document.getElementById('export-btn').addEventListener('click', async function() {
+                await exportHTML(templateId, session.userId);
+                showToast('Export berhasil!', 'success');
+            });
+        });
+    </script>
+</body>
+</html>

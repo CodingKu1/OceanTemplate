@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Template - OceanBuilder</title>
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="main-content">
+            <h1 style="font-size:2rem; font-weight:700; margin-bottom:30px;">📂 Kelola Template</h1>
+            <div id="template-list" class="card-grid"></div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabaseClient.js"></script>
+    <script src="../../assets/js/storage.js"></script>
+    <script src="../../assets/js/auth.js"></script>
+    <script src="../../assets/js/template.js"></script>
+    <script src="../../assets/js/utils.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            await renderTemplates();
+        });
+
+        async function renderTemplates() {
+            const templates = await getTemplates();
+            const container = document.getElementById('template-list');
+            container.innerHTML = '';
+
+            if (templates.length === 0) {
+                container.innerHTML = '<p class="card">Belum ada template.</p>';
+                return;
+            }
+
+            templates.forEach(tpl => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${tpl.thumbnail || 'https://via.placeholder.com/400x200/0a1a2b/38bdf8?text=Template'}" class="card-thumb">
+                    <div class="card-title">${tpl.name}</div>
+                    <div class="card-desc">${tpl.description || ''}</div>
+                    <div style="margin-top:8px;">
+                        <span style="background:${tpl.active ? 'rgba(52,211,153,0.2)' : 'rgba(248,113,113,0.2)'}; padding:4px 12px; border-radius:20px; font-size:0.8rem; color:${tpl.active ? '#34d399' : '#f87171'};">
+                            ${tpl.active ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                    </div>
+                    <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                        <button class="btn btn-secondary" onclick="toggleActive('${tpl.id}')">Toggle Aktif</button>
+                        <button class="btn btn-secondary" onclick="editTemplate('${tpl.id}')">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteTpl('${tpl.id}')">Hapus</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function toggleActive(id) {
+            await toggleTemplateActive(id);
+            await renderTemplates();
+            showToast('Status template diubah.', 'info');
+        }
+
+        function editTemplate(id) {
+            window.location.href = `edit-template.html?id=${id}`;
+        }
+
+        function deleteTpl(id) {
+            showConfirmModal('Yakin ingin menghapus template ini?', async function() {
+                await deleteTemplate(id);
+                await renderTemplates();
+                showToast('Template dihapus.', 'success');
+            });
+        }
+    </script>
+</body>
+</html>
